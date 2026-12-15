@@ -311,6 +311,9 @@ const RESOURCES = [
 
 // Newest first. Dates are YYYY-MM-DD.
 const MONTHLY = [
+  {date:'2027-03-04', label:'KQSTL 19 · March', url:'https://docs.google.com/spreadsheets/d/13pTNC1TDEq2n3bQz3wW9uiYBPr9MvEoo_HWWSA6ftQY/edit?usp=sharing'},
+  {date:'2027-02-04', label:'KQSTL 18 · February', url:'https://docs.google.com/spreadsheets/d/1D66zb6T9JYF0pFipfA4N4pWOGLCC1hRUMKZqfUxJHPQ/edit?usp=sharing'},
+  {date:'2027-01-07', label:'KQSTL 17 · January', url:'https://docs.google.com/spreadsheets/d/1pD1qU3j57QDVLLpXUJ9_AKGJrkEb_ACpRFjwMTkRLlY/edit?usp=sharing'},
   {date:'2026-11-05', label:'KQSTL 15 · November', url:'https://docs.google.com/spreadsheets/d/1weQr2dcy81s7EZRk9EEPRGDoP21gaWzaQT45XEbXrTw/edit?usp=sharing'},
   {date:'2026-10-01', label:'KQSTL 14 · October', url:'https://docs.google.com/spreadsheets/d/146jiQTpcgUoEkN4-iMDAD6eGb-9CoiC-dGQs4mnHGTs/edit?usp=sharing'},
   {date:'2026-09-03', label:'KQSTL 13 · September', url:'https://docs.google.com/spreadsheets/d/1q0ao3ryUcBxEeE_UdZb1KE5lJ2Nwo5M6NVIQruhR3BA/edit?usp=sharing'},
@@ -356,8 +359,10 @@ $('#footer-socials').innerHTML = SOCIALS.map(l =>
 
 $('#monthly').innerHTML = MONTHLY.map(t => {
   const d = parse(t.date);
+  const now = new Date(new Date().toLocaleString('en-US',{timeZone:'America/Chicago'}));
+  const upcoming = d >= new Date(now.getFullYear(), now.getMonth(), now.getDate());
   return `<a class="row" href="${esc(t.url)}" target="_blank" rel="noopener">
-    <span class="t">${esc(t.label)}</span><span class="m">${fmt(d)}, ${d.getFullYear()} <span class="arrow">↗</span></span></a>`;
+    <span class="t">${esc(t.label)}</span><span class="m">${fmt(d)}, ${d.getFullYear()} ${upcoming ? '&nbsp;<span class="pill up">Upcoming</span>' : '<span class="arrow">↗</span>'}</span></a>`;
 }).join('');
 
 // "today" in St. Louis time
