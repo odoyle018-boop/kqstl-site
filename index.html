@@ -38,6 +38,8 @@
   nav ul{display:flex;gap:4px;list-style:none;margin:0 0 0 auto;padding:0;overflow-x:auto}
   nav ul a{display:block;padding:8px 12px;border-radius:999px;text-decoration:none;color:var(--muted);font-weight:500;font-size:14px;white-space:nowrap}
   nav ul a:hover{color:var(--text);background:var(--panel)}
+  nav ul a.nav-cta{color:var(--gold)}
+  nav ul a.active{color:var(--text);background:var(--panel)}
 
   /* hero */
   .hero{padding:72px 0 40px;display:grid;grid-template-columns:1.3fr 1fr;gap:40px;align-items:center}
@@ -82,6 +84,7 @@
   .ico svg{width:22px;height:22px}
   .link b{display:block;font-size:16px}
   .link span{color:var(--muted);font-size:13px}
+  .regional-cta{margin-top:14px;border-color:rgba(255,194,26,.45)}
   #socials{grid-template-columns:repeat(4,1fr)}
   #socials .link:nth-child(1),#socials .link:nth-child(4){grid-row:span 2;flex-direction:column;justify-content:center;text-align:center}
   #socials .link:nth-child(1) .ico,#socials .link:nth-child(4) .ico{width:56px;height:56px}
@@ -148,7 +151,9 @@
     .hero{grid-template-columns:1fr;padding-top:44px}
     .cols,.how{grid-template-columns:1fr}
     .feature{grid-template-columns:1fr}
-    nav ul{display:none}
+    nav ul{gap:0}
+    nav ul a{padding:6px 8px;font-size:13px}
+    nav .logo .k, nav .logo .s{display:none}
   }
 </style>
 </head>
@@ -163,6 +168,7 @@
       <li><a href="#tournaments">Tournaments</a></li>
       <li><a href="#community">Community</a></li>
       <li><a href="#where">Where</a></li>
+      <li><a href="/regional" class="nav-cta">Regional</a></li>
     </ul>
   </div>
 </nav>
@@ -228,6 +234,7 @@
   <h2>Find us online<span class="dot">.</span></h2>
   <p class="sub">Scheduling, stats, streams, and memes.</p>
   <div class="links" id="socials"></div>
+  <a class="card link regional-cta" href="/regional"><div class="ico" style="background:var(--gold);color:#241800"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></div><div><b>Regional scenes →</b><span>Discords, Facebook groups and streams for Chicago, Indy, Cincinnati, Columbus, Madison and Minneapolis</span></div></a>
 </section>
 
 <section id="where" class="wrap">
