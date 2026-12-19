@@ -186,6 +186,10 @@
   .chip:hover{transform:translateY(-2px);filter:brightness(1.1)}
   .chip svg{width:18px;height:18px;flex:none}
   .back{display:inline-flex;margin-top:28px}
+  .map-head{margin:48px 0 14px}
+  .map{padding:0;overflow:hidden;height:520px}
+  .map iframe{display:block;width:100%;height:100%;border:0}
+  @media (max-width:600px){.map{height:420px}}
 </style>
 
 <header class="wrap rhero">
@@ -197,6 +201,10 @@
 <main>
 <section class="wrap" style="padding-top:28px">
   <div class="scenes" id="scenes"></div>
+  <h2 class="map-head">On the map<span class="dot">.</span></h2>
+  <div class="card map">
+    <iframe src="https://www.google.com/maps/d/embed?mid=1LJV-IIC4hyggj8jGYlIeS9grLoqOaVO-&ehbc=2E312F" title="Killer Queen map" loading="lazy" allowfullscreen></iframe>
+  </div>
   <a class="btn btn-ghost back" href="/">← Back to KQ STL</a>
 </section>
 </main>
