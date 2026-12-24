@@ -63,6 +63,8 @@
   .next h3{margin:6px 0 14px;font-family:Bungee;font-size:16px;color:var(--muted);font-weight:400}
   .slot{display:flex;gap:14px;align-items:center;padding:14px 0;border-top:1px dashed var(--line)}
   .slot:first-of-type{border-top:0}
+  a.slot{color:inherit} a.slot:hover b{color:var(--gold)}
+  #upcoming > .slot{border-top:1px dashed var(--line)} #upcoming > .slot:first-child{border-top:0}
   .date{flex:none;width:64px;text-align:center;border-radius:10px;padding:6px 0;font-weight:800;line-height:1.05}
   .date small{display:block;font-size:11px;letter-spacing:.1em;font-weight:700}
   .date span{font-family:Bungee;font-size:26px;font-weight:400}
@@ -346,6 +348,10 @@ const NATIONAL = [
 const OVERRIDES = {
   '2026-12': {date:'2026-12-05', title:'MWC STL Winter Warmer', time:'Sat · noon–6 PM · Up-Down'},
 };
+// Special events (from the Facebook group's Events tab). Shown in Coming Up until they pass.
+const EVENTS = [
+  {date:'2026-12-24', title:'A Very KQ Holiday PJ Party!', time:'Thu · 7:30 PM · Up-Down · Free play in PJs', url:'https://www.facebook.com/events/1841672233796843/'},
+];
 /* ===== End of editable data ===== */
 
 const $ = s => document.querySelector(s);
@@ -398,17 +404,24 @@ if (t.date < today) { const n = new Date(today.getFullYear(), today.getMonth()+1
 const thu = new Date(today); thu.setDate(today.getDate() + (4 - today.getDay() + 7) % 7);
 const thuIsTourney = thu.getTime() === t.date.getTime();
 
-function slot(d, color, title, sub){
+function slot(d, color, title, sub, url){
   const dow = d.toLocaleDateString('en-US',{weekday:'short'}).toUpperCase();
-  return `<div class="slot"><div class="date ${color}"><small>${MON[d.getMonth()]}</small><span>${d.getDate()}</span><small>${dow}</small></div>
-    <div><b>${esc(title)}</b><em>${esc(sub)}</em></div></div>`;
+  const inner = `<div class="date ${color}"><small>${MON[d.getMonth()]}</small><span>${d.getDate()}</span><small>${dow}</small></div>
+    <div><b>${esc(title)}${url ? ' <span class="arrow">↗</span>' : ''}</b><em>${esc(sub)}</em></div>`;
+  return url ? `<a class="slot" href="${esc(url)}" target="_blank" rel="noopener" style="text-decoration:none">${inner}</a>` : `<div class="slot">${inner}</div>`;
 }
-let html = '';
-if (!thuIsTourney) html += slot(thu, 'blue', thu.getTime()===today.getTime() ? 'Tonight: Thursday Night KQ' : 'Thursday Night KQ', 'Thu · 8 PM – close · Up-Down · Free play');
-html += slot(t.date, 'gold', t.title, t.time);
+const isToday = d => d.getTime() === today.getTime();
+const evs = EVENTS.filter(e => parse(e.date) >= today).sort((a,b) => parse(a.date) - parse(b.date)).slice(0,2);
+const evOn = d => evs.some(e => parse(e.date).getTime() === d.getTime());
+const slots = [];
+evs.forEach(e => { const d = parse(e.date); slots.push([d, 'gold', (isToday(d) ? 'Tonight: ' : '') + e.title, e.time, e.url]); });
+if (!thuIsTourney && !evOn(thu)) slots.push([thu, 'blue', isToday(thu) ? 'Tonight: Thursday Night KQ' : 'Thursday Night KQ', 'Thu · 8 PM – close · Up-Down · Free play']);
+if (!evOn(t.date)) slots.push([t.date, 'gold', t.title, t.time]);
 const nextNat = NATIONAL.filter(e => parse(e.end) >= today && parse(e.start).getTime() !== t.date.getTime())
   .sort((a,b) => parse(a.start) - parse(b.start))[0];
-if (nextNat) html += slot(parse(nextNat.start), 'blue', nextNat.label, 'Road trip · national tournament');
+if (nextNat) slots.push([parse(nextNat.start), 'blue', nextNat.label, 'Road trip · national tournament', nextNat.url]);
+slots.sort((a,b) => a[0] - b[0]);
+const html = slots.slice(0,4).map(s => slot(...s)).join('');
 $('#upcoming').innerHTML = html;
 </script>
 </body>
