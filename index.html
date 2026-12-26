@@ -142,6 +142,21 @@
   .hours dd{margin:0;color:var(--muted)}
   .place .note{font-size:12px;color:var(--muted);margin:-8px 0 14px}
 
+  [hidden]{display:none !important}
+  .gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}
+  .gallery button{padding:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;aspect-ratio:1;background:var(--panel);cursor:zoom-in;transition:transform .15s,border-color .15s}
+  .gallery button:hover{transform:translateY(-2px);border-color:var(--gold)}
+  .gallery img{width:100%;height:100%;object-fit:cover;display:block}
+  .lb{position:fixed;inset:0;z-index:50;background:rgba(4,6,15,.94);display:flex;align-items:center;justify-content:center;padding:24px}
+  .lb[hidden]{display:none}
+  .lb figure{margin:0;max-width:min(1200px,100%);max-height:100%;display:flex;flex-direction:column;align-items:center;gap:10px}
+  .lb img{max-width:100%;max-height:calc(100vh - 110px);border-radius:10px;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+  .lb figcaption{color:var(--muted);font-size:15px;text-align:center}
+  .lb figcaption b{color:var(--text)}
+  .lb-x,.lb-nav{position:absolute;background:rgba(17,28,66,.85);border:1px solid var(--line);color:var(--text);border-radius:999px;cursor:pointer;font-size:26px;line-height:1;width:48px;height:48px}
+  .lb-x{top:18px;right:18px;font-size:20px}
+  .lb-prev{left:18px;top:50%;transform:translateY(-50%)} .lb-next{right:18px;top:50%;transform:translateY(-50%)}
+  .lb-x:hover,.lb-nav:hover{border-color:var(--gold);color:var(--gold)}
   footer{border-top:1px solid var(--line);padding:32px 0 48px;color:var(--muted);font-size:14px}
   footer .wrap{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:center}
   .socials{display:flex;gap:8px}
@@ -168,6 +183,7 @@
       <li><a href="#play">Play</a></li>
       <li><a href="#learn">New players</a></li>
       <li><a href="#tournaments">Tournaments</a></li>
+      <li><a href="#photos">Photos</a></li>
       <li><a href="#community">Community</a></li>
       <li><a href="#where">Where</a></li>
       <li><a href="/regional" class="nav-cta">Regional</a></li>
@@ -232,6 +248,19 @@
     </div>
   </div>
 </section>
+
+<section id="photos" class="wrap">
+  <h2>Photos<span class="dot">.</span></h2>
+  <p class="sub">Thursday nights, tournaments and road trips with the St. Louis hive.</p>
+  <div class="gallery" id="gallery"></div>
+  <div style="text-align:center;margin-top:18px"><button class="btn btn-ghost" id="more" hidden>Show more photos</button></div>
+</section>
+<div class="lb" id="lb" hidden>
+  <button class="lb-x" id="lbx" aria-label="Close">✕</button>
+  <button class="lb-nav lb-prev" id="lbp" aria-label="Previous photo">‹</button>
+  <figure><img id="lbimg" alt=""><figcaption id="lbcap"></figcaption></figure>
+  <button class="lb-nav lb-next" id="lbn" aria-label="Next photo">›</button>
+</div>
 
 <section id="community" class="wrap">
   <h2>Find us online<span class="dot">.</span></h2>
@@ -423,6 +452,26 @@ if (nextNat) slots.push([parse(nextNat.start), 'blue', nextNat.label, 'Road trip
 slots.sort((a,b) => a[0] - b[0]);
 const html = slots.slice(0,4).map(s => slot(...s)).join('');
 $('#upcoming').innerHTML = html;
+
+// Photo gallery (photos/photos.json is kept in sync with the Google Drive folder)
+(function(){
+  const g=$('#gallery'), more=$('#more'), lb=$('#lb'), img=$('#lbimg'), cap=$('#lbcap');
+  let list=[], shown=0, cur=0; const STEP=12;
+  const label=p=>{ const d=p.date? parse(p.date).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}):''; return [p.caption?`<b>${esc(p.caption)}</b>`:'', d].filter(Boolean).join(' · '); };
+  function render(){ const next=list.slice(shown, shown+STEP);
+    g.insertAdjacentHTML('beforeend', next.map((p,k)=>`<button data-i="${shown+k}" aria-label="Open photo${p.caption?': '+esc(p.caption):''}"><img loading="lazy" src="photos/thumbs/${p.id}.jpg" alt="${esc(p.caption||'KQSTL photo')}"></button>`).join(''));
+    shown+=next.length; more.hidden = shown>=list.length; }
+  function open(i){ cur=(i+list.length)%list.length; const p=list[cur]; img.src=`photos/full/${p.id}.jpg`; img.alt=p.caption||'KQSTL photo'; cap.innerHTML=label(p)+` <span style="opacity:.6">(${cur+1}/${list.length})</span>`; lb.hidden=false; document.body.style.overflow='hidden'; }
+  function close(){ lb.hidden=true; img.src=''; document.body.style.overflow=''; }
+  g.addEventListener('click',e=>{ const b=e.target.closest('button'); if(b) open(+b.dataset.i); });
+  more.addEventListener('click',render);
+  $('#lbx').onclick=close; $('#lbp').onclick=()=>open(cur-1); $('#lbn').onclick=()=>open(cur+1);
+  lb.addEventListener('click',e=>{ if(e.target===lb) close(); });
+  document.addEventListener('keydown',e=>{ if(lb.hidden) return; if(e.key==='Escape') close(); if(e.key==='ArrowLeft') open(cur-1); if(e.key==='ArrowRight') open(cur+1); });
+  let x0=null; lb.addEventListener('touchstart',e=>x0=e.touches[0].clientX,{passive:true});
+  lb.addEventListener('touchend',e=>{ if(x0===null) return; const dx=e.changedTouches[0].clientX-x0; if(Math.abs(dx)>50) open(cur+(dx<0?1:-1)); x0=null; });
+  fetch('photos/photos.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{ list=d; if(!list.length){ $('#photos').hidden=true; return; } render(); }).catch(()=>{ $('#photos').hidden=true; });
+})();
 </script>
 </body>
 </html>
